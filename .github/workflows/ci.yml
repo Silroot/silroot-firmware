@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Host build + conformance/unit tests. Blocking.
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      # Check out both repos as siblings: the firmware is conformed against the
+      # spec's cross-language vectors in ../silroot-spec (same pattern as the SDK).
+      - name: Checkout silroot-firmware
+        uses: actions/checkout@v4
+        with:
+          path: silroot-firmware
+
+      - name: Checkout silroot-spec (source of truth)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/silroot-spec
+          path: silroot-spec
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential
+
+      - name: Configure
+        working-directory: silroot-firmware
+        run: cmake -S . -B build -DSILROOT_SPEC_DIR=${{ github.workspace }}/silroot-spec
+
+      - name: Build (core + host port + tests)
+        working-directory: silroot-firmware
+        run: cmake --build build --target silroot_native_tests -j
+
+      - name: Run conformance + unit tests
+        working-directory: silroot-firmware
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Smoke-test the native CLI
+        working-directory: silroot-firmware
+        run: cmake --build build --target silroot_native && ./build/silroot_native
+
+  # ESP32-S3 device build with the OPTIGA / USB-HID TODO(hardware) stubs.
+  # Non-blocking: proves the device target compiles via the ESP-IDF Docker image.
+  device-build:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: espressif/idf:release-v5.3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build ESP32-S3 firmware
+        shell: bash
+        working-directory: ports/esp32s3
+        run: |
+          . $IDF_PATH/export.sh
+          idf.py set-target esp32s3
+          idf.py build

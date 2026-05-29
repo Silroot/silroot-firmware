@@ -1,0 +1,11 @@
+# Silroot ESP32-S3 defaults. Tuned in idf.py menuconfig on real hardware.
+CONFIG_IDF_TARGET="esp32s3"
+
+# USB-HID device transport (TinyUSB). TODO(hardware): enable once usb_hid.c is wired.
+# CONFIG_TINYUSB_HID_COUNT=1
+
+# Reasonable main task stack for the dispatch loop and crypto.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Log level
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

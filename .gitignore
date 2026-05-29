@@ -1,0 +1,20 @@
+# Build output
+/build/
+build/
+*.o
+*.a
+*.out
+
+# ESP-IDF
+ports/esp32s3/build/
+ports/esp32s3/sdkconfig
+ports/esp32s3/sdkconfig.old
+ports/esp32s3/managed_components/
+ports/esp32s3/dependencies.lock
+
+# Editor / OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+compile_commands.json
